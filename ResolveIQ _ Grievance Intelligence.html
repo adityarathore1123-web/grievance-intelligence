@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ResolveIQ | Grievance Intelligence</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1f3f6;--p:#fff;--in:#fff;--line:#c9d1dc;--tx:#1b2433;--muted:#4c5b70;--blue:#13408c;--cyan:#0b6e69;--green:#0b6b3a;--orange:#9a4d00;--red:#b3202f;--hi:#e6edf7;--navy:#0b2545;--accent:#c99700;--onblue:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1220;--p:#101c30;--in:#0c1627;--line:#2b3c57;--tx:#e8eef8;--muted:#a3b2cb;--blue:#7fa2f0;--cyan:#5fd0c8;--green:#52c98f;--orange:#f0a44b;--red:#ff7a8c;--hi:#16294a;--navy:#07101f;--accent:#e0b84a;--onblue:#0a1220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1220;--p:#101c30;--in:#0c1627;--line:#2b3c57;--tx:#e8eef8;--muted:#a3b2cb;--blue:#7fa2f0;--cyan:#5fd0c8;--green:#52c98f;--orange:#f0a44b;--red:#ff7a8c;--hi:#16294a;--navy:#07101f;--accent:#e0b84a;--onblue:#0a1220;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sidebar{width:235px;position:fixed;left:0;top:0;bottom:0;background:var(--p);border-right:1px solid var(--line);padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:5px 8px 25px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#36c5d9);display:grid;place-items:center;font-size:20px;font-weight:900;color:#071225}.brand small{display:block;color:var(--muted);font-size:11px}
+.nav button{display:flex;gap:11px;width:100%;background:none;border:0;color:var(--muted);padding:12px;border-radius:11px;text-align:left;margin:2px 0;cursor:pointer;font:inherit}.nav button.active,.nav button:hover{background:var(--hi);color:var(--tx)}.nav button span{width:22px;text-align:center}
+.profile{margin-top:auto;border-top:1px solid var(--line);padding:15px 6px 0;font-size:12px;color:var(--muted)}.profile .btn{width:100%;margin-top:10px}
+main{margin-left:235px;padding:26px;max-width:1500px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.top h1{font-size:25px;margin:0 0 5px}.muted{color:var(--muted)}.small{font-size:12px}
+.btn{background:var(--in);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 13px;cursor:pointer;font:inherit}.btn:hover{filter:brightness(.96)}.primary{border:0;background:linear-gradient(135deg,#5b7cf0,#7650db);color:#fff;font-weight:700}.sm{padding:5px 9px;font-size:12px}
+.role{font-size:12px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}.role.admin{color:var(--orange);border-color:var(--orange)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.card,.panel{border:1px solid var(--line);border-radius:15px;background:var(--p)}.card{padding:17px}.metric{font-size:29px;font-weight:800;margin:8px 0 4px}.warn{color:var(--orange);font-size:12px}.ok{color:var(--green);font-size:12px}
+.layout{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}.panel{padding:17px}.panel h2{font-size:15px;margin:0 0 14px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.panelhead h2{margin:0}
+.bars{display:flex;flex-direction:column;gap:13px}.bar{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;font-size:12px}.track{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .4s}.fill.done{background:var(--green)}
+.tablebox{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:700px}th{text-align:left;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line);padding:10px}td{font-size:13px;padding:12px 10px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}tbody tr[data-id]{cursor:pointer}tbody tr[data-id]:hover{background:var(--hi)}
+.pill{--c:var(--muted);display:inline-block;border-radius:30px;padding:3px 9px;font-size:11px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);white-space:nowrap}.high{--c:var(--red)}.medium,.investigating{--c:var(--orange)}.low,.resolved{--c:var(--green)}.in-progress{--c:var(--blue)}
+.pcell{display:flex;align-items:center;gap:8px;min-width:150px}.pcell .track{flex:1}.pcell b{font-size:11px;width:34px}
+.cause{border-bottom:1px solid var(--line);padding:0 0 13px;margin-bottom:13px}.cause:last-child{border:0;margin:0;padding:0}.cause p{font-size:13px;color:var(--muted);margin:6px 0}
+.insight{background:var(--hi);border:1px solid var(--line);border-radius:13px;padding:14px;line-height:1.6;font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{flex:1;min-width:150px}
+input,select,textarea{background:var(--in);color:var(--tx);border:1px solid var(--line);padding:10px;border-radius:9px;font:inherit}
+.chart{height:160px;display:flex;align-items:end;gap:4%;padding:8px 3% 24px;border-bottom:1px solid var(--line)}.chartcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px;font-size:11px;color:var(--muted);position:relative}.chartbar{width:70%;max-width:50px;background:linear-gradient(#8b5cf6,#4287d9);border-radius:6px 6px 0 0;min-height:2px}.chartcol label{position:absolute;bottom:-22px}
+.page{display:none}.page.active{display:block}.empty{padding:25px;text-align:center;color:var(--muted)}.statrow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal.show{display:flex}.modalbox{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}.modalbox h2{margin:0 0 6px;font-size:18px}.modalbox h3{font-size:13px;margin:18px 0 8px}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%}.field textarea{min-height:80px;resize:vertical}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.steps{display:flex;margin:18px 0 12px}.step{flex:1;text-align:center;font-size:11px;color:var(--muted)}.step i{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 5px;border-radius:50%;border:1px solid var(--line);font-style:normal}.step.done i{background:var(--green);color:#fff;border-color:var(--green)}.step.now{color:var(--tx)}.step.now i{border-color:var(--blue);color:var(--blue);font-weight:800}
+.log{border-left:2px solid var(--line);padding:0 0 12px 12px;font-size:13px;margin-left:4px}.log small{display:block;color:var(--muted)}.adminbox{background:var(--hi);border-radius:12px;padding:4px 14px 14px;margin-top:14px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:20px;background:var(--p);border:1px solid var(--green);border-radius:10px;padding:12px;display:none;z-index:8}
+.actions{display:flex;gap:10px;align-items:center}.spaced{margin:15px 0}.stack{margin-top:6px}.idlink{background:none;border:0;padding:0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
+.metric,.bar b,.pcell b,.chartcol,.chip b,.legend b{font-variant-numeric:tabular-nums}.top h1{letter-spacing:-.01em}
+body.admin::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;background:var(--orange);z-index:9}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;margin-bottom:14px}.hero .big{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.03em}.hero .big small{font-size:22px;color:var(--muted);font-weight:600}
+.seg{display:flex;height:16px;border-radius:9px;overflow:hidden;gap:2px;background:var(--line)}.seg i{flex:1 1 0;transition:flex-grow .4s}.s0{background:var(--muted)}.s1{background:var(--orange)}.s2{background:var(--blue)}.s3{background:var(--green)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px;font-size:12px;color:var(--muted)}.legend b{color:var(--tx)}.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c,var(--muted))}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.chip{border:1px solid var(--line);background:var(--in);color:var(--muted);border-radius:20px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}.chip[aria-pressed="true"]{background:var(--hi);color:var(--tx);border-color:var(--blue)}.chip b{margin-left:6px}
+.step{position:relative}.step i{position:relative;z-index:1;background:var(--p)}.step:not(:first-child)::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--line)}.step.done:not(:first-child)::before,.step.now:not(:first-child)::before{background:var(--green)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;line-height:1.45}
+.top h1,.panel h2,.modalbox h2,.hero .big{font-family:Georgia,"Times New Roman",serif}.top h1{font-size:28px;letter-spacing:0}.panel h2{font-size:17px}
+.top{border-bottom:2px solid var(--blue);padding-bottom:14px}
+.sidebar{background:var(--navy);border:0;border-top:4px solid var(--accent)}.brand b{color:#fff}.brand small{color:#a9b8d3}
+.logo{background:transparent;border:2px solid var(--accent);border-radius:3px;color:#fff;font-family:Georgia,serif}
+.nav button{color:#c5d0e4;border-radius:2px}.nav button.active,.nav button:hover{background:rgba(255,255,255,.12);color:#fff}.nav button.active{box-shadow:inset 3px 0 0 var(--accent)}
+.profile{color:#a9b8d3;border-top:1px solid rgba(255,255,255,.18)}.profile .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}.profile .btn:hover{background:rgba(255,255,255,.12)}
+.card,.panel{border-radius:4px;background:var(--p)}.card{border-top:3px solid var(--blue)}
+.btn{border-radius:3px;background:var(--p);border:1px solid var(--blue);color:var(--blue);font-weight:600}.btn:hover{background:var(--hi);filter:none}
+.primary{background:var(--blue);color:var(--onblue);border:1px solid var(--blue)}.primary:hover{background:var(--blue);filter:brightness(.9)}
+input,select,textarea{border-radius:3px;border-color:var(--muted)}
+.track,.fill,.seg{border-radius:2px}.fill{background:var(--blue)}.fill.done{background:var(--green)}.chartbar{background:var(--blue);border-radius:2px 2px 0 0}.hero .big{color:var(--blue)}
+th{background:var(--hi);color:var(--tx);font-weight:700;font-size:12px;border-bottom:2px solid var(--blue)}tbody tr:nth-child(even){background:color-mix(in srgb,var(--hi) 45%,transparent)}tbody tr[data-id]:hover{background:var(--hi)}
+.pill{border-radius:2px;font-weight:600;border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}.chip,.role{border-radius:2px}
+.modalbox{border-radius:4px;border-top:4px solid var(--blue)}.adminbox{border-radius:3px;border-left:4px solid var(--orange)}.insight{border-radius:3px;border-left:4px solid var(--blue)}.toast{border-radius:3px}
+@media(max-width:1000px){.sidebar{width:200px}main{margin-left:200px;padding:20px}.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:650px){.sidebar{position:relative;width:auto;bottom:auto;padding:12px;border:0;border-bottom:1px solid var(--line)}.brand{padding:4px 5px 10px}.profile{display:none}.nav{display:flex;overflow-x:auto;gap:3px}.nav button{white-space:nowrap;width:auto;padding:9px 12px;font-size:12px}.nav button span{display:none}main{margin:0;padding:15px}.top{align-items:flex-start;flex-direction:column}.cards{gap:8px}.bar{grid-template-columns:90px 1fr 34px}}
+@media(max-width:650px){.modal{align-items:flex-end;padding:0}.modalbox{border-radius:4px 4px 0 0;max-height:92vh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.hero{grid-template-columns:1fr;gap:14px}.hero .big{font-size:44px}}
+</style></head><body>
+<aside class="sidebar"><div class="brand"><div class="logo">R</div><div><b>ResolveIQ</b><small>Grievance redressal system</small></div></div>
+<nav class="nav" aria-label="Main"><button data-action="go" data-page="dashboard" class="active"><span>▦</span>Dashboard</button><button data-action="go" data-page="complaints"><span>▤</span>Complaints</button><button data-action="go" data-page="causes"><span>⌕</span>Root causes</button><button data-action="go" data-page="analytics"><span>◈</span>Analytics</button><button data-action="go" data-page="reports"><span>▧</span>Reports</button></nav>
+<div class="profile"><div id="whoami"></div><button class="btn" id="roleBtn" data-action="toggle-admin"></button></div></aside>
+<main><header class="top"><div><h1 id="heading">Dashboard</h1><div class="muted small" id="subheading"></div></div><div class="actions"><span class="role" id="roleBadge"></span><button class="btn primary" data-action="add">＋ Add complaint</button></div></header>
+
+<section id="dashboard" class="page active">
+<div class="panel hero"><div><div class="small muted">Resolved overall</div><div class="big" id="heroPct"></div></div><div><div class="seg" id="seg" role="img" aria-label="Complaints by stage"></div><div class="legend" id="legend"></div></div></div>
+<div class="cards" id="cards"></div>
+<div class="layout"><div class="panel"><div class="panelhead"><h2>Complaints per month</h2></div><div class="chart" id="chart"></div></div><div class="panel"><div class="panelhead"><h2>Insight from your data</h2></div><div class="insight" id="insight"></div><p class="muted small">Based on repeat reports in the same category and area. Verify in the field.</p><button class="btn" data-action="go" data-page="causes">See all clusters</button></div></div>
+<div class="panel"><div class="panelhead"><h2>Recent complaints</h2><button class="btn sm" data-action="go" data-page="complaints">Open register</button></div><div class="tablebox"><table><thead><tr><th>ID</th><th>Issue</th><th>Area</th><th>Priority</th><th>Progress</th></tr></thead><tbody id="dashRows"></tbody></table></div></div></section>
+
+<section id="complaints" class="page"><div class="panel"><div class="panelhead"><h2>Complaint register</h2><small class="muted" id="complaintCount"></small></div><div class="toolbar"><input id="searchBox" placeholder="Search by ID, issue, category or ward" aria-label="Search complaints"><button class="btn primary" data-action="add">＋ New complaint</button></div><div class="chips" id="statusChips" role="group" aria-label="Filter by status"></div><div class="tablebox"><table><thead><tr><th>ID</th><th>Complaint</th><th>Category</th><th>Area</th><th>Priority</th><th>Status</th><th>Progress</th></tr></thead><tbody id="complaintRows"></tbody></table></div></div></section>
+
+<section id="causes" class="page"><div class="panel"><div class="panelhead"><h2>Recurring clusters</h2><small class="muted">Two or more reports, same category and area</small></div><div id="causeList"></div></div></section>
+<section id="analytics" class="page"><div class="cards" id="acards"></div><div class="panel"><h2>Category distribution</h2><div class="bars" id="catBars"></div></div></section>
+<section id="reports" class="page"><div class="panel"><div class="panelhead"><h2>Reports</h2></div><div class="insight">Export every complaint in this workspace with its current status and progress.</div><button class="btn primary spaced" data-action="export">Download complaints (CSV)</button><div class="statrow"><span>Data storage</span><span>This browser only</span></div><div class="statrow"><span>Demo data</span><span><button class="btn sm" data-action="reset">Reset demo data</button></span></div></div></section>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modalbox" id="mb"></div></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+(() => {
+  // ---------- Constants ----------
+  const STORAGE_KEY = "resolveiq.v3";
+  const STAGES = ["Submitted", "Investigating", "In progress", "Resolved"];
+  const LAST = STAGES.length - 1; // index of the final stage
+  const CATEGORIES = ["Water supply", "Road repair", "Street lights", "Waste pickup", "Drainage", "Other"];
+  const PRIORITIES = ["High", "Medium", "Low"];
+  const DAY_MS = 864e5;
+  const MIN_DESCRIPTION = 10;
+  const RECENT_LIMIT = 5;
+  const CHART_MAX_PCT = 80;
+  const TOAST_MS = 2600;
+  const FOCUSABLE = "button, select, textarea, input";
+  const SUGGESTED_ACTION = {
+    "Water supply": "Pipeline inspection and leak survey",
+    "Road repair": "Survey surface condition and schedule repairs",
+    "Street lights": "Check repair records and inspect lights",
+    "Waste pickup": "Review collection route and schedule",
+    "Drainage": "Inspect drains and cleaning schedule",
+    "Other": "Field verification",
+  };
+  const PAGES = {
+    dashboard: ["Dashboard", "Live overview of complaints and progress"],
+    complaints: ["Complaints", "Search, track and resolve complaints"],
+    causes: ["Root causes", "Recurring patterns that may share a cause"],
+    analytics: ["Analytics", "Trends across service categories"],
+    reports: ["Reports", "Export and manage data"],
+  };
+
+  // ---------- Small helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ESCAPES[m]);
+  const slug = (s) => s.toLowerCase().replace(/ /g, "-");
+  const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+  const formatTime = (t) =>
+    new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  // ---------- State and storage ----------
+  /**
+   * @typedef {{t: number, s: string, note: string}} LogEntry
+   * @typedef {{id: string, title: string, category: string, area: string, priority: string,
+   *   status: string, created: number, log: LogEntry[]}} Complaint
+   */
+  function seedComplaints() {
+    // [title, category, area, priority, stage index, days ago]
+    const rows = [
+      ["Low water pressure", "Water supply", "Ward 12", "High", 1, 2],
+      ["Water supply disruption", "Water supply", "Ward 12", "High", 1, 4],
+      ["Water leakage on main road", "Water supply", "Ward 12", "High", 2, 9],
+      ["Street light not working", "Street lights", "Ward 08", "Medium", 2, 6],
+      ["Street light flickering", "Street lights", "Ward 08", "Medium", 0, 1],
+      ["Pothole on main road", "Road repair", "Ward 12", "High", 2, 12],
+      ["Garbage not collected", "Waste pickup", "Ward 04", "Low", 3, 20],
+      ["Overflowing drain near market", "Drainage", "Ward 05", "Medium", 1, 3],
+      ["Drain blocked after rain", "Drainage", "Ward 05", "Medium", 0, 0],
+      ["Broken footpath", "Road repair", "Ward 03", "Low", 3, 40],
+      ["Missed waste pickup", "Waste pickup", "Ward 04", "Low", 3, 55],
+      ["Street light out near school", "Street lights", "Ward 02", "High", 3, 70],
+      ["Low water pressure", "Water supply", "Ward 07", "Medium", 3, 95],
+      ["Pothole near bus stop", "Road repair", "Ward 12", "Medium", 0, 0],
+    ].sort((a, b) => b[5] - a[5]); // oldest first so IDs ascend with age
+
+    return rows
+      .map(([title, category, area, priority, stage, daysAgo], i) => {
+        const created = Date.now() - daysAgo * DAY_MS;
+        const log = STAGES.slice(0, stage + 1).map((s, k) => ({
+          t: Math.min(Date.now(), created + k * DAY_MS * 0.8),
+          s,
+          note: k ? `Moved to ${s}` : "Complaint received",
+        }));
+        return { id: `G-${1001 + i}`, title, category, area, priority, status: STAGES[stage], created, log };
+      })
+      .reverse(); // newest first
+  }
+
+  function freshState() {
+    const complaints = seedComplaints();
+    return { complaints, nextId: 1001 + complaints.length, admin: false };
+  }
+
+  const isValidComplaint = (c) =>
+    c && typeof c.id === "string" && typeof c.title === "string" && typeof c.area === "string" &&
+    CATEGORIES.includes(c.category) && PRIORITIES.includes(c.priority) && STAGES.includes(c.status) &&
+    Number.isFinite(c.created) && Array.isArray(c.log);
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && Number.isInteger(saved.nextId) && Array.isArray(saved.complaints) &&
+          saved.complaints.every(isValidComplaint)) {
+        return { complaints: saved.complaints, nextId: saved.nextId, admin: saved.admin === true };
+      }
+    } catch { /* corrupt or unavailable storage: fall through to demo data */ }
+    return freshState();
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch {
+      return false; // storage unavailable (private mode, quota)
+    }
+  }
+
+  let state = loadState();
+  let statusFilter = ""; // "" means all stages
+
+  // ---------- Selectors ----------
+  const stageOf = (c) => STAGES.indexOf(c.status);
+  const progressOf = (c) => Math.round((stageOf(c) / LAST) * 100);
+  const isOpen = (c) => stageOf(c) < LAST;
+  const findComplaint = (id) => state.complaints.find((c) => c.id === id);
+
+  // Groups of 2+ complaints with the same category and area (area compared case-insensitively).
+  function findClusters() {
+    const groups = new Map();
+    for (const c of state.complaints) {
+      const key = `${c.category}|${c.area.trim().toLowerCase()}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(c);
+    }
+    return [...groups.values()].filter((g) => g.length > 1).sort((a, b) => b.length - a.length);
+  }
+
+  function monthlyCounts(months = 6) {
+    const now = new Date();
+    const key = (d) => d.getFullYear() * 12 + d.getMonth();
+    const buckets = Array.from({ length: months }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (months - 1 - i), 1);
+      return { key: key(d), label: d.toLocaleString(undefined, { month: "short" }), count: 0 };
+    });
+    for (const c of state.complaints) {
+      const bucket = buckets.find((b) => b.key === key(new Date(c.created)));
+      if (bucket) bucket.count++;
+    }
+    return buckets;
+  }
+
+  function summarize() {
+    const all = state.complaints;
+    const resolved = all.filter((c) => !isOpen(c)).length;
+    const clusters = findClusters();
+    return {
+      total: all.length,
+      resolved,
+      open: all.length - resolved,
+      rate: percent(resolved, all.length),
+      clusters,
+      recurring: clusters.flat().length,
+      urgent: all.filter((c) => c.priority === "High" && isOpen(c)).length,
+    };
+  }
+
+  // ---------- Templates (pure: data in, HTML out) ----------
+  const pill = (v) => `<span class="pill ${slug(v)}">${esc(v)}</span>`;
+  const bar = (widthPct, done) => `<div class="track"><div class="fill${done ? " done" : ""}" style="width:${widthPct}%"></div></div>`;
+  const progressCell = (c) => `<div class="pcell">${bar(progressOf(c), !isOpen(c))}<b>${progressOf(c)}%</b></div>`;
+  const barRow = (label, widthPct, display, done) =>
+    `<div class="bar"><span>${esc(label)}</span>${bar(widthPct, done)}<b>${display}</b></div>`;
+  const statCard = (label, value, note, tone) =>
+    `<div class="card"><div class="small muted">${label}</div><div class="metric">${value}</div><div class="${tone}">${note}</div></div>`;
+  const rowAttrs = (c) => `data-id="${c.id}"`; // row click is a mouse shortcut; the ID button is the accessible control
+  const idCell = (c) => `<td><button class="idlink" data-action="open" data-id="${c.id}">${c.id}</button></td>`;
+
+  const advanceLabel = (c) => (stageOf(c) === LAST - 1 ? "Resolve" : "Next stage");
+  const registerRow = (c) => `<tr ${rowAttrs(c)}>${idCell(c)}<td><b>${esc(c.title)}</b></td><td>${esc(c.category)}</td><td>${esc(c.area)}</td><td>${pill(c.priority)}</td><td>${pill(c.status)}</td><td>${progressCell(c)}${
+    state.admin && isOpen(c)
+      ? `<button class="btn sm stack" data-action="advance" data-id="${c.id}">${advanceLabel(c)}</button>` : ""}</td></tr>`;
+  const recentRow = (c) => `<tr ${rowAttrs(c)}>${idCell(c)}<td>${esc(c.title)}</td><td>${esc(c.area)}</td><td>${pill(c.priority)}</td><td>${progressCell(c)}</td></tr>`;
+  const emptyRow = (cols, text) => `<tr><td colspan="${cols}" class="empty">${text}</td></tr>`;
+
+  // ---------- Rendering ----------
+  function renderChrome() {
+    document.body.classList.toggle("admin", state.admin);
+    $("whoami").innerHTML = state.admin ? "◉ Administrator<br>Can update complaints" : "◉ Public view<br>Read-only tracking";
+    $("roleBtn").textContent = state.admin ? "Switch to public view" : "Switch to admin";
+    $("roleBadge").textContent = state.admin ? "Admin mode" : "Public view";
+    $("roleBadge").className = "role" + (state.admin ? " admin" : "");
+  }
+
+  function renderDashboard(s) {
+    $("cards").innerHTML = [
+      statCard("Total complaints", s.total, "All time", "muted"),
+      statCard("Still open", s.open, `${s.resolved} resolved so far`, "warn"),
+      statCard("Recurring", s.recurring, `${percent(s.recurring, s.total)}% need root-cause review`, "warn"),
+      statCard("High priority open", s.urgent, "Needs attention first", "warn"),
+    ].join("");
+    const perStage = STAGES.map((stage) => state.complaints.filter((c) => c.status === stage).length);
+    $("heroPct").innerHTML = `${s.rate}<small>%</small>`;
+    $("seg").innerHTML = perStage.map((n, k) => (n ? `<i class="s${k}" style="flex-grow:${n}" title="${STAGES[k]}: ${n}"></i>` : "")).join("");
+    $("legend").innerHTML = STAGES.map((stage, k) => `<span class="${slug(stage)}">${stage} <b>${perStage[k]}</b></span>`).join("");
+
+    const months = monthlyCounts();
+    const max = Math.max(1, ...months.map((m) => m.count));
+    $("chart").innerHTML = months
+      .map((m) => `<div class="chartcol">${m.count}<div class="chartbar" style="height:${(m.count / max) * CHART_MAX_PCT}%"></div><label>${m.label}</label></div>`)
+      .join("");
+
+    $("dashRows").innerHTML = state.complaints.slice(0, RECENT_LIMIT).map(recentRow).join("") || emptyRow(5, "No complaints yet.");
+
+    const top = s.clusters[0];
+    $("insight").innerHTML = top
+      ? `<b>${esc(top[0].category)}</b> has ${top.length} reports in <b>${esc(top[0].area)}</b> (${top.filter(isOpen).length} still open). A shared cause may be contributing. <b>Field verification is recommended.</b>`
+      : "No repeat reports yet. Clusters appear when the same category is reported twice in one area.";
+  }
+
+  function renderCauses(s) {
+    $("causeList").innerHTML = s.clusters.map((group) => {
+      const open = group.filter(isOpen).length;
+      const done = percent(group.length - open, group.length);
+      const { category, area } = group[0];
+      return `<div class="cause"><b>${esc(category)} in ${esc(area)}</b> ${pill(group.length > 2 ? "High" : "Medium")}<p>${group.length} linked reports, ${open} open. Suggested action: ${SUGGESTED_ACTION[category]}.</p><div class="pcell">${bar(done, done === 100)}<b>${done}%</b></div></div>`;
+    }).join("") || '<div class="empty">No recurring clusters found.</div>';
+  }
+
+  function renderAnalytics(s) {
+    const counts = CATEGORIES
+      .map((name) => [name, state.complaints.filter((c) => c.category === name).length])
+      .sort((a, b) => b[1] - a[1]);
+    const [topName, topCount] = counts[0];
+    $("acards").innerHTML = [
+      statCard("Repeat complaint share", `${percent(s.recurring, s.total)}%`, `${s.recurring} of ${s.total}`, "warn"),
+      statCard("Resolution rate", `${s.rate}%`, `${s.resolved} resolved`, "ok"),
+      statCard("Top issue", topCount ? esc(topName) : "None", `${topCount} reports`, "warn"),
+      statCard("Clusters", s.clusters.length, "Category and area pairs", "warn"),
+    ].join("");
+    $("catBars").innerHTML = counts.map(([name, n]) => barRow(name, percent(n, s.total), `${percent(n, s.total)}%`)).join("");
+  }
+
+  function renderRegister() {
+    const query = $("searchBox").value.trim().toLowerCase();
+    const status = statusFilter;
+    $("statusChips").innerHTML = ["", ...STAGES].map((stage) => {
+      const n = stage ? state.complaints.filter((c) => c.status === stage).length : state.complaints.length;
+      return `<button class="chip" data-action="filter" data-status="${stage}" aria-pressed="${statusFilter === stage}">${stage || "All"}<b>${n}</b></button>`;
+    }).join("");
+    const list = state.complaints.filter((c) =>
+      (!status || c.status === status) &&
+      [c.id, c.title, c.area, c.category].join(" ").toLowerCase().includes(query));
+    $("complaintRows").innerHTML = list.map(registerRow).join("") || emptyRow(7, "No matching complaints.");
+    $("complaintCount").textContent = `${list.length} records`;
+  }
+
+  function render() {
+    const summary = summarize();
+    renderChrome();
+    renderDashboard(summary);
+    renderCauses(summary);
+    renderAnalytics(summary);
+    renderRegister();
+  }
+
+  function navigate(page) {
+    if (!PAGES[page]) return;
+    document.querySelectorAll(".page").forEach((el) => el.classList.toggle("active", el.id === page));
+    document.querySelectorAll(".nav button").forEach((b) => {
+      const active = b.dataset.page === page;
+      b.classList.toggle("active", active);
+      if (active) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    $("heading").textContent = PAGES[page][0];
+    $("subheading").textContent = PAGES[page][1];
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- Dialog and toast ----------
+  let lastFocus = null;
+  let toastTimer;
+
+  const isDialogOpen = () => $("modal").classList.contains("show");
+
+  // Keep Tab inside the open dialog.
+  function trapFocus(e) {
+    const items = [...$("mb").querySelectorAll(FOCUSABLE)];
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const inside = $("mb").contains(document.activeElement);
+    if (!inside || (e.shiftKey && document.activeElement === first)) { e.preventDefault(); (inside ? last : first).focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
+  function openDialog(html) {
+    if (!isDialogOpen()) lastFocus = document.activeElement;
+    $("mb").innerHTML = html;
+    $("modal").classList.add("show");
+    $("mb").querySelector("textarea, select, input")?.focus();
+  }
+
+  function closeDialog() {
+    $("modal").classList.remove("show");
+    lastFocus?.focus?.();
+  }
+
+  function toast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = "none"; }, TOAST_MS);
+  }
+
+  const field = (id, label, control) => `<div class="field"><label for="${id}">${label}</label>${control}</div>`;
+  const options = (list, selected) => list.map((o) => `<option${o === selected ? " selected" : ""}>${esc(o)}</option>`).join("");
+
+  function showDetail(id) {
+    const c = findComplaint(id);
+    if (!c) return;
+    const stage = stageOf(c);
+    const done = !isOpen(c);
+    const steps = STAGES.map((s, k) => {
+      const complete = k < stage || done;
+      return `<div class="step ${complete ? "done" : k === stage ? "now" : ""}"><i>${complete ? "✓" : k + 1}</i>${s}</div>`;
+    }).join("");
+    const adminForm = state.admin
+      ? `<div class="adminbox">${field("ns", "Update status", `<select id="ns">${options(STAGES, c.status)}</select>`)}${
+          field("nn", "Note for the complainant (required when resolving)", '<textarea id="nn" maxlength="500" placeholder="What was done?"></textarea>')}
+          <button class="btn primary" data-action="save" data-id="${c.id}">Save update</button></div>` : "";
+    const activity = [...c.log].reverse()
+      .map((l) => `<div class="log"><b>${esc(l.s)}</b> ${esc(l.note)}<small>${formatTime(l.t)}</small></div>`).join("");
+
+    openDialog(`<h2 id="mt">${c.id}: ${esc(c.title)}</h2>
+      <div class="muted small">${esc(c.category)}, ${esc(c.area)}. Filed ${formatTime(c.created)}. ${pill(c.priority)}</div>
+      <div class="steps">${steps}</div>${bar(progressOf(c), done)}<p class="small muted">${progressOf(c)}% complete</p>
+      ${adminForm}<h3>Activity</h3>${activity}
+      <div class="modalactions"><button class="btn" data-action="close">Close</button></div>`);
+  }
+
+  function showAddForm() {
+    openDialog(`<h2 id="mt">Submit a complaint</h2>
+      ${field("nt", "Describe the issue", '<textarea id="nt" maxlength="300" placeholder="What is wrong and where?"></textarea>')}
+      ${field("nc", "Category", `<select id="nc">${options(CATEGORIES)}</select>`)}
+      ${field("na", "Ward or area", '<input id="na" maxlength="60" placeholder="e.g. Ward 12">')}
+      ${field("np", "Priority", `<select id="np">${options(PRIORITIES, "Medium")}</select>`)}
+      <div class="modalactions"><button class="btn" data-action="close">Cancel</button><button class="btn primary" data-action="submit">Submit complaint</button></div>`);
+  }
+
+  // ---------- Actions (the only code that mutates state) ----------
+  // Save, re-render and confirm. A storage failure is reported on the same toast.
+  function commit(message) {
+    const saved = persist();
+    render();
+    toast(saved ? message : `${message} (not saved: browser storage is unavailable)`);
+  }
+
+  function setStatus(c, status, note) {
+    c.log.push({ t: Date.now(), s: status, note: note || `Status changed to ${status}` });
+    c.status = status;
+  }
+
+  function submitComplaint() {
+    const title = $("nt").value.trim();
+    const area = $("na").value.trim();
+    if (title.length < MIN_DESCRIPTION) return toast(`Describe the issue in at least ${MIN_DESCRIPTION} characters.`);
+    if (!area) return toast("Enter the ward or area.");
+    const now = Date.now();
+    const complaint = {
+      id: `G-${state.nextId++}`, title, area, category: $("nc").value, priority: $("np").value,
+      status: STAGES[0], created: now, log: [{ t: now, s: STAGES[0], note: "Complaint received" }],
+    };
+    state.complaints.unshift(complaint);
+    commit(`Submitted as ${complaint.id}`);
+    showDetail(complaint.id);
+  }
+
+  function saveUpdate(id) {
+    const c = findComplaint(id);
+    if (!state.admin || !c) return;
+    const status = $("ns").value;
+    const note = $("nn").value.trim();
+    if (status === c.status && !note) return toast("Change the status or add a note.");
+    if (status === STAGES[LAST] && isOpen(c) && !note) return toast("Add a resolution note first.");
+    setStatus(c, status, note);
+    commit(`${id} updated`);
+    showDetail(id);
+  }
+
+  function advance(id) {
+    const c = findComplaint(id);
+    if (!state.admin || !c || !isOpen(c)) return;
+    if (stageOf(c) === LAST - 1) { // resolving needs a note, so hand off to the dialog
+      showDetail(id);
+      return toast("Add a resolution note, then save.");
+    }
+    const next = STAGES[stageOf(c) + 1];
+    setStatus(c, next, `Moved to ${next}`);
+    commit(`${id} is now ${next}`);
+  }
+
+  function toggleAdmin() {
+    state.admin = !state.admin;
+    commit(state.admin ? "Admin mode on" : "Public view on");
+  }
+
+  function resetData() {
+    if (!confirm("Replace all complaints with the demo data?")) return;
+    const admin = state.admin;
+    state = freshState();
+    state.admin = admin;
+    commit("Demo data restored");
+  }
+
+  // Quote a CSV cell and neutralise spreadsheet formulas (CSV injection).
+  const csvCell = (v) => {
+    const s = String(v);
+    return `"${(/^[=+\-@\t\r]/.test(s) ? "'" : "") + s.replace(/"/g, '""')}"`;
+  };
+
+  function exportCsv() {
+    const rows = [
+      ["ID", "Description", "Category", "Area", "Priority", "Status", "Progress", "Filed"],
+      ...state.complaints.map((c) => [c.id, c.title, c.category, c.area, c.priority, c.status, `${progressOf(c)}%`, new Date(c.created).toISOString()]),
+    ];
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(csvCell).join(",")).join("\n")], { type: "text/csv" }));
+    link.download = "resolveiq-complaints.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    toast("CSV downloaded");
+  }
+
+  // ---------- Events (one delegated listener, no inline handlers) ----------
+  const handlers = {
+    go: (el) => navigate(el.dataset.page),
+    open: (el) => showDetail(el.dataset.id),
+    filter: (el) => {
+      statusFilter = el.dataset.status;
+      renderRegister();
+      $("statusChips").querySelector('[aria-pressed="true"]')?.focus(); // keep keyboard focus after redraw
+    },
+    add: showAddForm,
+    close: closeDialog,
+    submit: submitComplaint,
+    save: (el) => saveUpdate(el.dataset.id),
+    advance: (el) => advance(el.dataset.id),
+    "toggle-admin": toggleAdmin,
+    export: exportCsv,
+    reset: resetData,
+  };
+
+  document.addEventListener("click", (e) => {
+    const actionEl = e.target.closest("[data-action]");
+    if (actionEl) return handlers[actionEl.dataset.action]?.(actionEl);
+    const row = e.target.closest("tr[data-id]");
+    if (row) showDetail(row.dataset.id);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!isDialogOpen()) return;
+    if (e.key === "Escape") closeDialog();
+    if (e.key === "Tab") trapFocus(e);
+  });
+
+  $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeDialog(); });
+  $("searchBox").addEventListener("input", renderRegister);
+
+  // ---------- Init ----------
+  navigate("dashboard");
+  render();
+})();
+</script></body></html>
